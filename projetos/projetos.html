@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projetos | Norte Modular</title>
+    <meta name="description" content="Portal reservado de visualização de projetos modulares em 3D.">
+
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #00E5FF;
+            --primary-dim: rgba(0, 229, 255, 0.1);
+            --secondary: #94A3B8;
+            --bg-body: #0B1116;
+            --bg-card: rgba(18, 26, 33, 0.78);
+            --text-main: #FFFFFF;
+            --text-muted: #8899A6;
+            --border: rgba(0, 229, 255, 0.15);
+            --ease: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-body: #F0F4F8;
+            --bg-card: rgba(255, 255, 255, 0.92);
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border: rgba(0, 152, 166, 0.2);
+            --primary: #008B99;
+            --primary-dim: rgba(0, 139, 153, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+            transition: background-color 0.5s var(--ease), color 0.5s var(--ease);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, .tech-font { font-family: 'Space Grotesk', sans-serif; }
+        a { text-decoration: none; color: inherit; cursor: pointer; }
+
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background-image:
+                linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            border-bottom: 1px solid var(--border);
+            background: rgba(11, 17, 22, 0.55);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-img { height: 50px; width: auto; }
+
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+
+        .nav-item {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            transition: 0.3s;
+        }
+        .nav-item:hover, .nav-item.active { color: var(--primary); }
+
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+        .theme-toggle:hover { border-color: var(--primary); color: var(--primary); }
+
+        .page-hero {
+            text-align: center;
+            padding: 4.5rem 5% 2.5rem;
+        }
+
+        .hero-title {
+            font-size: 2.75rem;
+            line-height: 1.15;
+            margin-bottom: 0.8rem;
+            background: linear-gradient(to right, var(--text-main), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-sub {
+            color: var(--text-muted);
+            max-width: 640px;
+            margin: 0 auto;
+            font-size: 0.98rem;
+            line-height: 1.6;
+        }
+
+        .portal-container {
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto 5rem;
+            padding: 0 5%;
+            flex: 1;
+        }
+
+        .companies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .company-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.6rem 1.4rem;
+            text-align: left;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.35s var(--ease);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .company-btn:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 28px rgba(0, 229, 255, 0.08);
+        }
+
+        .company-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .company-icon {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .lock-tag {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background: var(--primary-dim);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .lock-tag.unlocked {
+            background: rgba(37, 211, 102, 0.14);
+            color: #25D366;
+            border-color: rgba(37, 211, 102, 0.4);
+        }
+
+        .company-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .company-hint {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* Painel de Projetos Liberados */
+        .unlocked-section {
+            display: none;
+            margin-top: 3rem;
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
+            border-radius: 14px;
+            padding: 2rem;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.08);
+        }
+
+        .unlocked-section.active { display: block; }
+
+        .unlocked-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .unlocked-header h3 {
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .project-card h4 {
+            font-size: 1.15rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .project-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .btn-open-project {
+            background: var(--primary);
+            color: #000;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0.85rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .btn-open-project:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 18px var(--primary);
+        }
+
+        /* Modal de Login / Senha */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s ease;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal-content {
+            background: var(--bg-body);
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 35px rgba(0, 229, 255, 0.16);
+            padding: 2.5rem;
+            border-radius: 16px;
+            width: 92%;
+            max-width: 440px;
+            position: relative;
+            transform: translateY(20px) scale(0.95);
+            transition: 0.3s var(--ease);
+        }
+
+        .modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
+
+        .modal-close {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal-close:hover { color: var(--primary); }
+
+        .modal-header h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--primary);
+            margin-bottom: 0.4rem;
+            font-size: 1.35rem;
+        }
+
+        .modal-header p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.1rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 0.82rem;
+            margin-bottom: 1rem;
+            min-height: 18px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.95rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #000;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #25D366;
+            color: #FFFFFF !important;
+            width: 55px; height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: all 0.3s var(--ease);
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+
+    <header>
+        <a href="index.html">
+            <img src="assets/logo-dark.png" alt="Norte Modular" class="logo-img" id="nav-logo">
+        </a>
+
+        <nav class="nav-links">
+            <a href="index.html" class="nav-item">Home</a>
+            <a href="produtos.html" class="nav-item">Produtos</a>
+            <a href="servicos.html" class="nav-item">Serviços</a>
+            <a href="projetos.html" class="nav-item active">Projetos</a>
+        </nav>
+
+        <button class="theme-toggle" id="theme-btn" aria-label="Alternar Tema">
+            <i class="fas fa-sun"></i>
+        </button>
+    </header>
+
+    <section class="page-hero">
+        <h1 class="hero-title">Portal de Projetos em 3D</h1>
+        <p class="hero-sub">
+            Selecione a empresa para autenticar o acesso e visualizar os projetos disponíveis.
+        </p>
+    </section>
+
+    <main class="portal-container">
+        <div class="companies-grid" id="companiesGrid"></div>
+
+        <section class="unlocked-section" id="unlockedSection">
+            <div class="unlocked-header">
+                <h3 id="unlockedTitle">Projetos Disponíveis</h3>
+                <span id="unlockedStatus" style="font-size:0.85rem; color:var(--text-muted);"></span>
+            </div>
+            <div id="projectsList"></div>
+        </section>
+    </main>
+
+    <!-- Modal de Autenticação -->
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeAuthModal()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h3><i class="fas fa-lock"></i> ACESSO RESTRITO</h3>
+                <p id="authSubtitle">Informe o login e a senha da empresa selecionada.</p>
+            </div>
+            <form id="authForm" onsubmit="handleAuth(event)">
+                <div class="form-group">
+                    <label for="loginInput">Login</label>
+                    <input type="text" id="loginInput" required autocomplete="off" placeholder="Digite o login">
+                </div>
+                <div class="form-group">
+                    <label for="passInput">Senha</label>
+                    <input type="password" id="passInput" required autocomplete="off" placeholder="Digite a senha">
+                </div>
+                <div class="error-msg" id="authError"></div>
+                <button type="submit" class="btn-submit">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <a href="https://wa.me/5531999227618" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        // --- TEMA ---
+        const themeBtn = document.getElementById('theme-btn');
+        const themeIcon = themeBtn.querySelector('i');
+        const htmlElement = document.documentElement;
+        const logoImg = document.getElementById('nav-logo');
+        const LOGO_DARK = 'assets/logo-dark.png';
+        const LOGO_LIGHT = 'assets/logo-light.png';
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        function setTheme(theme) {
+            htmlElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            if (theme === 'dark') {
+                themeIcon.classList.remove('fa-moon'); themeIcon.classList.add('fa-sun'); logoImg.src = LOGO_DARK;
+            } else {
+                themeIcon.classList.remove('fa-sun'); themeIcon.classList.add('fa-moon'); logoImg.src = LOGO_LIGHT;
+            }
+        }
+        themeBtn.addEventListener('click', () => {
+            setTheme(htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+
+        // --- CONFIGURAÇÃO DAS EMPRESAS ---
+        // SANMOD: Login "Sanmod", Senha "Parauapebas" -> libera projeto STYLLUS EMPREENDIMENTOS
+        // Demais empresas: Login = Nome da empresa, Senha = "Jeferson" -> sem projetos (lista vazia)
+        const COMPANIES = [
+            {
+                id: 'SANMOD',
+                name: 'SANMOD',
+                login: 'Sanmod',
+                pass: 'Parauapebas',
+                projects: [
+                    {
+                        title: 'STYLLUS EMPREENDIMENTOS — Edificação Painelizada (167,17 m²)',
+                        desc: 'Bloco Principal 2 Pavimentos + Varanda Coberta 1,20m + Casa de Bombas sobre terreno em brita.',
+                        href: 'projetos/styllus-empreendimentos.html',
+                        fallbackHref: 'styllus-empreendimentos.html'
+                    }
+                ]
+            },
+            { id: 'REDBOX CONSTRUTEC', name: 'REDBOX CONSTRUTEC', login: 'REDBOX CONSTRUTEC', pass: 'Jeferson', projects: [] },
+            { id: 'COLDTHERMICA', name: 'COLDTHERMICA', login: 'COLDTHERMICA', pass: 'Jeferson', projects: [] },
+            { id: 'LOFTS MINUÁ', name: 'LOFTS MINUÁ', login: 'LOFTS MINUÁ', pass: 'Jeferson', projects: [] },
+            { id: 'ISOMINAS', name: 'ISOMINAS', login: 'ISOMINAS', pass: 'Jeferson', projects: [] },
+            { id: 'CANADÁ', name: 'CANADÁ', login: 'CANADÁ', pass: 'Jeferson', projects: [] },
+            { id: 'LOCAFLEX', name: 'LOCAFLEX', login: 'LOCAFLEX', pass: 'Jeferson', projects: [] }
+        ];
+
+        const unlockedIds = new Set();
+        let selectedCompany = null;
+
+        const gridEl = document.getElementById('companiesGrid');
+        const authModal = document.getElementById('auth-modal');
+        const loginInput = document.getElementById('loginInput');
+        const passInput = document.getElementById('passInput');
+        const authError = document.getElementById('authError');
+        const authSubtitle = document.getElementById('authSubtitle');
+
+        function renderCompanies() {
+            gridEl.innerHTML = '';
+            COMPANIES.forEach(comp => {
+                const isOpen = unlockedIds.has(comp.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'company-btn';
+                btn.onclick = () => onCompanyClick(comp);
+                btn.innerHTML = `
+                    <div class="company-top">
+                        <i class="fas fa-building company-icon"></i>
+                        <span class="lock-tag ${isOpen ? 'unlocked' : ''}">
+                            ${isOpen ? '<i class="fas fa-unlock"></i> Liberado' : '<i class="fas fa-lock"></i> Acessar'}
+                        </span>
+                    </div>
+                    <div>
+                        <div class="company-name">${comp.name}</div>
+                        <div class="company-hint">${isOpen ? 'Clique para exibir os projetos' : 'Autenticação necessária'}</div>
+                    </div>
+                `;
+                gridEl.appendChild(btn);
+            });
+        }
+
+        function onCompanyClick(comp) {
+            if (unlockedIds.has(comp.id)) {
+                showCompanyProjects(comp);
+                return;
+            }
+            selectedCompany = comp;
+            authSubtitle.textContent = `Autenticação para ${comp.name}`;
+            loginInput.value = '';
+            passInput.value = '';
+            authError.textContent = '';
+            authModal.classList.add('active');
+            setTimeout(() => loginInput.focus(), 100);
+        }
+
+        function closeAuthModal() {
+            authModal.classList.remove('active');
+            selectedCompany = null;
+        }
+
+        authModal.addEventListener('click', (e) => {
+            if (e.target === authModal) closeAuthModal();
+        });
+
+        function handleAuth(e) {
+            e.preventDefault();
+            if (!selectedCompany) return;
+            const uLogin = loginInput.value.trim();
+            const uPass = passInput.value.trim();
+
+            if (uLogin === selectedCompany.login && uPass === selectedCompany.pass) {
+                unlockedIds.add(selectedCompany.id);
+                const compToShow = selectedCompany;
+                closeAuthModal();
+                renderCompanies();
+                showCompanyProjects(compToShow);
+            } else {
+                authError.textContent = 'Login ou senha inválidos para esta empresa.';
+            }
+        }
+
+        function showCompanyProjects(comp) {
+            const sec = document.getElementById('unlockedSection');
+            const title = document.getElementById('unlockedTitle');
+            const status = document.getElementById('unlockedStatus');
+            const list = document.getElementById('projectsList');
+
+            sec.classList.add('active');
+            title.textContent = `Projetos — ${comp.name}`;
+
+            if (!comp.projects || comp.projects.length === 0) {
+                status.textContent = '0 projetos cadastrados no momento';
+                list.innerHTML = `
+                    <div class="project-card">
+                        <div>
+                            <h4>Nenhum projeto disponível no momento</h4>
+                            <p>Acesso autenticado para <b>${comp.name}</b>. Não há links de projetos vinculados a esta empresa.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                status.textContent = `${comp.projects.length} projeto(s) disponível(is)`;
+                list.innerHTML = comp.projects.map(p => `
+                    <div class="project-card">
+                        <div>
+                            <h4>${p.title}</h4>
+                            <p>${p.desc}</p>
+                        </div>
+                        <button type="button" class="btn-open-project" onclick="openProjectLink('${p.href}', '${p.fallbackHref}')">
+                            <i class="fas fa-cube"></i> Abrir Projeto 3D
+                        </button>
+                    </div>
+                `).join('');
+            }
+            sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Abre o arquivo 3D de forma compatível tanto em servidor HTTP quanto em arquivo local (file://)
+        function openProjectLink(primaryPath, fallbackPath) {
+            if (window.location.protocol === 'file:') {
+                window.location.href = fallbackPath;
+            } else {
+                window.location.href = primaryPath;
+            }
+        }
+
+        renderCompanies();
+    </script>
+</body>
+</html>
