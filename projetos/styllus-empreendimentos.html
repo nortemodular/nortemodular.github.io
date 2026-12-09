@@ -6,7 +6,7 @@
 <title>Styllus Empreendimentos — Protótipo 3D Painelizado | Norte Modular</title>
 <style>
   html, body { margin:0; padding:0; height:100%; overflow:hidden; font-family:'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
-  #app { position:fixed; inset:0; }
+  #app { position:fixed; top:0; left:0; right:0; bottom:0; touch-action:none; }
   #top { position:fixed; top:0; left:0; right:0; padding:10px 16px; background:rgba(11,17,22,0.92); color:#fff;
          font-size:14px; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
          border-bottom: 1px solid rgba(0, 229, 255, 0.25); backdrop-filter:blur(8px); }
@@ -16,15 +16,15 @@
   #top a.back { color:#00E5FF; text-decoration:none; font-size:12px; font-weight:700; border:1px solid rgba(0,229,255,0.45); padding:5px 12px; border-radius:8px; }
   #top a.back:hover { background:rgba(0,229,255,0.12); }
   #bar { position:fixed; bottom:0; left:0; right:0; padding:10px; display:flex; gap:8px; flex-wrap:wrap;
-         justify-content:center; z-index:10; background:rgba(11,17,22,.78); backdrop-filter:blur(6px); border-top:1px solid rgba(0,229,255,0.15); }
+         justify-content:center; z-index:12; background:rgba(11,17,22,.86); backdrop-filter:blur(6px); border-top:1px solid rgba(0,229,255,0.15); }
   #bar button { border:1px solid rgba(0,229,255,0.3); border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; background:rgba(0,229,255,0.12); color:#00E5FF;
                 cursor:pointer; transition:all .15s; }
   #bar button.off { background:#1e293b; color:#94a3b8; border-color:#334155; }
   #bar button.lamp-on { background:#facc15; color:#0f172a; border-color:#fde047; box-shadow:0 0 14px rgba(250,204,21,0.55); }
   #bar button:hover { background:#00E5FF; color:#000; }
   #bar button.lamp-on:hover { background:#fde047; color:#0f172a; }
-  #hint { position:fixed; bottom:58px; left:0; right:0; text-align:center; color:#fff; font-size:12px;
-          text-shadow:0 1px 4px rgba(0,0,0,.85); z-index:9; pointer-events:none; }
+  #hint { position:fixed; bottom:62px; left:0; right:0; text-align:center; color:#fff; font-size:12px;
+          text-shadow:0 1px 4px rgba(0,0,0,.85); z-index:9; pointer-events:none; padding:0 12px; }
   #ficha { position:fixed; top:60px; left:12px; max-width:370px; max-height:74vh; overflow:auto; display:none;
            background:rgba(18,26,33,.97); color:#f8fafc; border-radius:12px; padding:16px 18px; z-index:20;
            font-size:13px; box-shadow:0 8px 28px rgba(0,0,0,.55); border:1px solid rgba(0,229,255,0.35); }
@@ -33,11 +33,20 @@
   #ficha li { margin:4px 0; line-height:1.35; }
   #ficha .aviso { background:rgba(0,229,255,0.08); border:1px solid rgba(0,229,255,0.25); border-radius:8px; padding:8px; margin-top:10px; font-size:12px; color:#cbd5e1; }
   #fichaClose { float:right; border:1px solid rgba(0,229,255,0.4); background:transparent; color:#00E5FF; border-radius:8px; padding:4px 10px; cursor:pointer; font-weight:600; }
-  #pad { position:fixed; bottom:84px; left:14px; display:none; grid-template-columns:repeat(3,52px);
-         grid-template-rows:repeat(2,52px); gap:6px; z-index:15; }
-  #pad button { font-size:18px; border-radius:12px; border:1px solid rgba(0,229,255,0.4); background:rgba(18,26,33,.9); color:#00E5FF; font-weight:bold; }
+  #pad { position:fixed; bottom:146px; left:14px; display:none; grid-template-columns:repeat(3,48px);
+         grid-template-rows:repeat(2,48px); gap:6px; z-index:15; }
+  #pad button { font-size:17px; border-radius:12px; border:1px solid rgba(0,229,255,0.5); background:rgba(11,17,22,.92); color:#00E5FF; font-weight:bold; box-shadow:0 4px 14px rgba(0,0,0,.45); }
+  #pad button:active { background:#00E5FF; color:#000; }
   #pad .u { grid-column:2; grid-row:1; } #pad .l { grid-column:1; grid-row:2; }
   #pad .d { grid-column:2; grid-row:2; } #pad .r { grid-column:3; grid-row:2; }
+  @media (max-width: 640px) {
+    #top { padding:8px 12px; }
+    #top b { font-size:13px; }
+    #bar { padding:8px 6px; gap:6px; }
+    #bar button { padding:8px 10px; font-size:12px; }
+    #hint { bottom:108px; font-size:11px; }
+    #pad { bottom:126px; left:12px; grid-template-columns:repeat(3,46px); grid-template-rows:repeat(2,46px); }
+  }
 </style>
 </head>
 <body>
@@ -570,6 +579,51 @@
     if (state.mode === 'orbit') orbit.r = Math.max(5.0, Math.min(65.0, orbit.r + e.deltaY * 0.02));
     e.preventDefault();
   }, { passive: false });
+
+  renderer.domElement.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 1) {
+      dragging = true;
+      panMode = false;
+      lx = e.touches[0].clientX;
+      ly = e.touches[0].clientY;
+    } else if (e.touches.length === 2 && state.mode === 'orbit') {
+      dragging = false;
+      var dx = e.touches[0].clientX - e.touches[1].clientX;
+      var dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchD = Math.hypot(dx, dy);
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', function(e) {
+    if (e.touches.length === 1 && dragging) {
+      var dx = e.touches[0].clientX - lx;
+      var dy = e.touches[0].clientY - ly;
+      lx = e.touches[0].clientX;
+      ly = e.touches[0].clientY;
+      if (state.mode === 'orbit') {
+        orbit.theta -= dx * 0.007;
+        orbit.phi = Math.max(0.12, Math.min(1.50, orbit.phi - dy * 0.007));
+      } else {
+        walk.yaw -= dx * 0.006;
+        walk.pitch = Math.max(-1.2, Math.min(1.2, walk.pitch - dy * 0.006));
+      }
+    } else if (e.touches.length === 2 && state.mode === 'orbit') {
+      var dx = e.touches[0].clientX - e.touches[1].clientX;
+      var dy = e.touches[0].clientY - e.touches[1].clientY;
+      var d = Math.hypot(dx, dy);
+      if (pinchD > 0) {
+        orbit.r = Math.max(5.0, Math.min(65.0, orbit.r + (pinchD - d) * 0.05));
+      }
+      pinchD = d;
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchend', function(e) {
+    if (e.touches.length === 0) {
+      dragging = false;
+      pinchD = 0;
+    }
+  }, { passive: true });
 
   Array.prototype.forEach.call(document.querySelectorAll('#pad button'), function(b) {
     var k = b.getAttribute('data-k');
